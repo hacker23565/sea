@@ -1,0 +1,85 @@
+openapi: "3.1.0"
+info:
+  title: SEA Digital Twin Service
+  version: "2.0.0"
+  description: Eclipse Ditto 3.4 compatible · Shadow Device · Event Sourcing
+  contact:
+    name: Africa Ascent Foundation
+    url: https://sea-foundation.org
+servers:
+  - url: http://localhost:8092
+    description: Développement local
+  - url: http://sea-digital-twin:8000
+    description: K8s interne
+tags:
+  - name: Things
+  - name: Attributes
+  - name: Features
+  - name: Shadow Device
+  - name: Alarmes
+  - name: Événements
+  - name: Recherche
+  - name: Bulk
+  - name: Administration
+paths:
+  /health:
+    get:
+      summary: Santé du service
+      responses:
+        "200":
+          description: Service opérationnel
+  /api/v2/things/{namespace}/{thingId}:
+    put:
+      summary: Créer ou mettre à jour un Thing
+      tags: [Things]
+      parameters:
+        - name: namespace
+          in: path
+          required: true
+          schema: {type: string, example: sea.togo}
+        - name: thingId
+          in: path
+          required: true
+          schema: {type: string, example: SolarWatch_micro_01}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                namespace: {type: string}
+                attributes: {type: object}
+                features: {type: object}
+                policy_id: {type: string}
+      responses:
+        "200":
+          description: Thing créé/mis à jour
+    get:
+      summary: Lire un Thing
+      tags: [Things]
+      parameters:
+        - name: namespace
+          in: path
+          required: true
+          schema: {type: string}
+        - name: thingId
+          in: path
+          required: true
+          schema: {type: string}
+      responses:
+        "200": {description: Thing retourné}
+        "404": {description: Thing non trouvé}
+    delete:
+      summary: Supprimer un Thing
+      tags: [Things]
+      responses:
+        "200": {description: Supprimé}
+        "404": {description: Non trouvé}
+  /api/v2/seed:
+    post:
+      summary: Peupler 12 Digital Twins SEA
+      tags: [Administration]
+      responses:
+        "200":
+          description: 12 Things créés avec features + shadow

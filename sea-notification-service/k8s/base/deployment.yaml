@@ -1,0 +1,59 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sea-notification-service
+  labels:
+    app: sea-notification-service
+    version: "1.0.0"
+    module: sea-core
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: sea-notification-service }
+  template:
+    metadata:
+      labels:
+        app: sea-notification-service
+        sidecar.istio.io/inject: "true"
+    spec:
+      containers:
+      - name: sea-notification-service
+        image: smart-energy-africa/sea-notification-service:latest
+        ports: [{containerPort: 8089}]
+        envFrom: [{secretRef: {name: sea-secrets}}, {configMapRef: {name: sea-config}}]
+        resources:
+          requests: { cpu: "200m", memory: "256Mi" }
+          limits:   { cpu: "1000m", memory: "2Gi" }
+        livenessProbe:
+          httpGet: {path: /health, port: 8089}
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet: {path: /ready, port: 8089}
+          initialDelaySeconds: 10
+          periodSeconds: 5
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sea-notification-service
+spec:
+  selector: { app: sea-notification-service }
+  ports: [{port: 8089, targetPort: 8089}]
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: sea-notification-service-hpa
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: sea-notification-service
+  minReplicas: 2
+  maxReplicas: 10
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target: { type: Utilization, averageUtilization: 70 }

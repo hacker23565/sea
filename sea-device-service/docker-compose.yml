@@ -1,0 +1,25 @@
+version: '3.9'
+services:
+  sea-device-service:
+    build: .
+    ports: ["8081:8081"]
+    env_file: .env
+    depends_on: [influxdb, mosquitto, redis]
+
+  influxdb:
+    image: influxdb:2.7
+    ports: ["8086:8086"]
+    environment:
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_ORG: sea
+      DOCKER_INFLUXDB_INIT_BUCKET: metrics
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: dev-token-insecure
+
+  mosquitto:
+    image: eclipse-mosquitto:2
+    ports: ["1883:1883", "9001:9001"]
+    volumes: ["./config/mosquitto.conf:/mosquitto/config/mosquitto.conf"]
+
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]

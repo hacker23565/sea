@@ -1,0 +1,11 @@
+import React,{useState,useEffect} from "react";
+import AlertBadge from "../../components/common/AlertBadge";
+import DataTable from "../../components/common/DataTable";
+import axios from "axios";
+const DEMO=[{rule_id:"SW_PR_CRITICAL",module:"SolarWatch",field:"pr_local",operator:"lt",threshold:0.70,severity:"CRITICAL",norm:"IEC 61724-1",enabled:true},{rule_id:"SW_PR_WARNING",module:"SolarWatch",field:"pr_local",operator:"lt",threshold:0.80,severity:"WARNING",norm:"IEC 61724-1",enabled:true},{rule_id:"AQ_CHLORE_LOW",module:"AquaPotable",field:"m_chlore_mgl",operator:"lt",threshold:0.20,severity:"CRITICAL",norm:"OMS 2022",enabled:true},{rule_id:"GP_CH4_CRITICAL",module:"GasPipe",field:"m_ch4_ppm",operator:"gt",threshold:1600,severity:"CRITICAL",norm:"IEC 60079 ATEX",enabled:true},{rule_id:"GW_VOLT_HIGH",module:"GridWatch",field:"voltage_v",operator:"gt",threshold:253,severity:"CRITICAL",norm:"EN 50160",enabled:true},{rule_id:"BTS_SOC_CRITICAL",module:"TelecomBTS",field:"m_soc_pct",operator:"lt",threshold:10,severity:"CRITICAL",norm:"ITU-T L.1200",enabled:true},{rule_id:"WW_TEMP_GEAR",module:"WindWatch",field:"m_temp_gearbox_c",operator:"gt",threshold:80,severity:"CRITICAL",norm:"IEC 61400-25",enabled:true},{rule_id:"HW_LEVEL_HIGH",module:"HydroWatch",field:"m_niveau_m",operator:"gt",threshold:8,severity:"CRITICAL",norm:"CEI 60193",enabled:true}];
+export default function AdminRules(){
+  const[rules,setRules]=useState(DEMO);
+  useEffect(()=>{axios.get("http://localhost:8083/api/v1/rules").then(r=>setRules(r.data.rules||DEMO)).catch(()=>{});},[]);
+  const cols=[{key:"rule_id",label:"Règle ID",render:v=><code className="text-xs text-purple-300">{v}</code>},{key:"module",label:"Module"},{key:"field",label:"Champ"},{key:"operator",label:"Op"},{key:"threshold",label:"Seuil"},{key:"severity",label:"Sévérité",render:v=><AlertBadge severity={v} small/>},{key:"norm",label:"Norme",render:v=><span className="text-xs text-white/40">{v}</span>},{key:"enabled",label:"Actif",render:v=><span className={`text-xs px-2 py-0.5 rounded-full ${v?"bg-green-500/20 text-green-400":"bg-red-500/20 text-red-400"}`}>{v?"✓":"✗"}</span>}];
+  return(<div className="p-6 space-y-6"><h1 className="text-2xl font-bold text-white">⚙️ Règles métier — {rules.length} règles sectorielles</h1><DataTable columns={cols} rows={rules} emptyMessage="Aucune règle"/></div>);
+}

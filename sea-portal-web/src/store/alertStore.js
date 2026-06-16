@@ -1,0 +1,2 @@
+import {create} from "zustand";
+export const useAlertStore=create((set,get)=>({alerts:[],stats:{CRITICAL:0,HIGH:0,WARNING:0,INFO:0},setAlerts:(alerts)=>{const s={CRITICAL:0,HIGH:0,WARNING:0,INFO:0};alerts.forEach(a=>{if(s[a.severity]!==undefined)s[a.severity]++;});set({alerts,stats:s});},addAlert:(a)=>set(s=>({alerts:[a,...s.alerts].slice(0,200)})),criticalCount:()=>get().stats.CRITICAL,totalActive:()=>Object.values(get().stats).reduce((s,v)=>s+v,0),}));

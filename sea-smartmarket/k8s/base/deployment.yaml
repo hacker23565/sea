@@ -1,0 +1,59 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sea-smartmarket
+  labels:
+    app: sea-smartmarket
+    version: "1.0.0"
+    module: sea-core
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: sea-smartmarket }
+  template:
+    metadata:
+      labels:
+        app: sea-smartmarket
+        sidecar.istio.io/inject: "true"
+    spec:
+      containers:
+      - name: sea-smartmarket
+        image: smart-energy-africa/sea-smartmarket:latest
+        ports: [{containerPort: 8086}]
+        envFrom: [{secretRef: {name: sea-secrets}}, {configMapRef: {name: sea-config}}]
+        resources:
+          requests: { cpu: "200m", memory: "256Mi" }
+          limits:   { cpu: "1000m", memory: "2Gi" }
+        livenessProbe:
+          httpGet: {path: /health, port: 8086}
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet: {path: /ready, port: 8086}
+          initialDelaySeconds: 10
+          periodSeconds: 5
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sea-smartmarket
+spec:
+  selector: { app: sea-smartmarket }
+  ports: [{port: 8086, targetPort: 8086}]
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: sea-smartmarket-hpa
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: sea-smartmarket
+  minReplicas: 2
+  maxReplicas: 10
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target: { type: Utilization, averageUtilization: 70 }

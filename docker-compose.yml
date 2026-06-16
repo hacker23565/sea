@@ -1,0 +1,137 @@
+# SEA Platform — Docker Compose (développement)
+version: "3.9"
+services:
+  influxdb:
+    image: influxdb:2.7
+    container_name: sea-influxdb
+    ports: ["8086:8086"]
+    environment:
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_USERNAME: sea_admin
+      DOCKER_INFLUXDB_INIT_PASSWORD: sea_influx_2025!
+      DOCKER_INFLUXDB_INIT_ORG: sea
+      DOCKER_INFLUXDB_INIT_BUCKET: metrics
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: sea_influx_token_dev_2025
+    volumes: [influx_data:/var/lib/influxdb2]
+  mosquitto:
+    image: eclipse-mosquitto:2.0
+    container_name: sea-mosquitto
+    ports: ["1883:1883","9001:9001"]
+  grafana:
+    image: grafana/grafana:10.2.0
+    container_name: sea-grafana
+    ports: ["3001:3000"]
+    environment:
+      GF_SECURITY_ADMIN_USER: sea_admin
+      GF_SECURITY_ADMIN_PASSWORD: sea_grafana_2025!
+    volumes: [grafana_data:/var/lib/grafana]
+  chirpstack:
+    image: chirpstack/chirpstack:4
+    container_name: sea-chirpstack
+    ports: ["8080:8080"]
+    environment: {REGION: eu868}
+    depends_on: [mosquitto]
+  nodered:
+    image: nodered/node-red:3.1.0
+    container_name: sea-nodered
+    ports: ["1880:1880"]
+    volumes: [nodered_data:/data]
+    depends_on: [mosquitto,influxdb]
+  vault:
+    image: hashicorp/vault:1.15
+    container_name: sea-vault
+    ports: ["8200:8200"]
+    environment:
+      VAULT_DEV_ROOT_TOKEN_ID: sea-vault-dev-token
+      VAULT_DEV_LISTEN_ADDRESS: "0.0.0.0:8200"
+    cap_add: [IPC_LOCK]
+  sea-iam-service:
+    build: ./sea-iam-service
+    container_name: sea-iam
+    ports: ["8095:8000"]
+    environment:
+      JWT_SECRET: ${JWT_SECRET:-sea_dev_secret_change_in_prod}
+      VAULT_ADDR: http://vault:8200
+    depends_on: [vault]
+  sea-analytics-ai:
+    build: ./sea-analytics-ai
+    container_name: sea-analytics
+    ports: ["8000:8000"]
+    environment:
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+      INFLUXDB_URL: http://influxdb:8086
+      INFLUXDB_TOKEN: sea_influx_token_dev_2025
+    depends_on: [influxdb]
+  sea-rule-engine:
+    build: ./sea-rule-engine
+    container_name: sea-rules
+    ports: ["8083:8000"]
+  sea-telemetry-service:
+    build: ./sea-telemetry-service
+    container_name: sea-telemetry
+    ports: ["8082:8000"]
+    environment: {MQTT_BROKER: mosquitto,INFLUXDB_URL: "http://influxdb:8086"}
+    depends_on: [mosquitto,influxdb]
+  sea-alert-service:
+    build: ./sea-alert-service
+    container_name: sea-alert
+    ports: ["8084:8000"]
+    environment:
+      TWILIO_ACCOUNT_SID: ${TWILIO_ACCOUNT_SID:-}
+      SENDGRID_API_KEY: ${SENDGRID_API_KEY:-}
+  sea-device-service:
+    build: ./sea-device-service
+    container_name: sea-device
+    ports: ["8081:8000"]
+  sea-smartmarket:
+    build: ./sea-smartmarket
+    container_name: sea-market
+    ports: ["8086:8000"]
+  sea-ota-service:
+    build: ./sea-ota-service
+    container_name: sea-ota
+    ports: ["8087:8000"]
+  sea-user-service:
+    build: ./sea-user-service
+    container_name: sea-user
+    ports: ["8088:8000"]
+    environment: {IAM_URL: "http://sea-iam-service:8000"}
+  sea-notification-service:
+    build: ./sea-notification-service
+    container_name: sea-notif
+    ports: ["8089:8000"]
+  sea-audit-service:
+    build: ./sea-audit-service
+    container_name: sea-audit
+    ports: ["8090:8000"]
+  sea-lorawan-bridge:
+    build: ./sea-lorawan-bridge
+    container_name: sea-lorawan
+    ports: ["8091:8000"]
+    depends_on: [mosquitto,chirpstack]
+  sea-digital-twin:
+    build: ./sea-digital-twin
+    container_name: sea-twin
+    ports: ["8092:8000"]
+  sea-config-service:
+    build: ./sea-config-service
+    container_name: sea-config
+    ports: ["8888:8000"]
+  sea-connector-hub:
+    build: ./sea-connector-hub
+    container_name: sea-connectors
+    ports: ["8085:8000"]
+  sea-portal-web:
+    image: node:20-alpine
+    container_name: sea-portal
+    working_dir: /app
+    ports: ["3000:3000"]
+    volumes: [./sea-portal-web:/app]
+    command: sh -c "npm install && npm run dev"
+volumes:
+  influx_data:
+  grafana_data:
+  nodered_data:
+networks:
+  default:
+    name: sea-network

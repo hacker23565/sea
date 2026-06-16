@@ -1,0 +1,5 @@
+apiVersion: v2
+name: sea
+version: "1.0.0"
+description: "Helm chart sea — SEA Platform"
+type: application

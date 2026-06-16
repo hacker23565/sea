@@ -1,0 +1,25 @@
+{
+  "name": "sea-portal-web",
+  "version": "1.0.0",
+  "description": "Smart Energy Africa — Portail Opérateur",
+  "scripts": {
+    "dev": "vite --port 4000",
+    "build": "tsc && vite build",
+    "test": "vitest run --coverage",
+    "lint": "eslint src/ --ext .ts,.tsx",
+    "format": "prettier --write src/"
+  },
+  "dependencies": {
+    "react": "^18.3.0", "react-dom": "^18.3.0",
+    "@anthropic-ai/sdk": "^0.27.0",
+    "leaflet": "^1.9.4", "react-leaflet": "^4.2.1",
+    "recharts": "^2.12.7",
+    "@tanstack/react-query": "^5.56.0",
+    "zustand": "^4.5.5",
+    "tailwindcss": "^3.4.11"
+  },
+  "devDependencies": {
+    "typescript": "^5.5.3", "vite": "^5.4.3",
+    "vitest": "^2.1.0", "@testing-library/react": "^16.0.1"
+  }
+}

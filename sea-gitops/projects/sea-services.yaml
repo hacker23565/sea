@@ -1,0 +1,17 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: sea-platform
+  namespace: argocd
+spec:
+  description: Smart Energy Africa — 15 microservices IoT
+  sourceRepos:
+    - https://github.com/smart-energy-africa/*
+  destinations:
+    - namespace: sea-platform
+      server: https://kubernetes.default.svc
+    - namespace: sea-staging
+      server: https://kubernetes.default.svc
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace

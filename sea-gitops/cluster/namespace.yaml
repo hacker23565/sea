@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: sea-platform
+  labels:
+    project: sea-platform
+    ref: AA-2025-IoT-UNIFIED-ARCH-001
+    tenant: sea_togo

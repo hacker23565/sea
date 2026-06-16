@@ -1,0 +1,7 @@
+# Valeurs Helm par défaut — sea-smartmarket
+replicaCount: 1
+image:
+  repository: ghcr.io/smart-energy-africa/sea-smartmarket
+  tag: "latest"
+service:
+  port: 8000

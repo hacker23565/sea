@@ -1,0 +1,20 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: sea-analytics-ai
+  namespace: argocd
+spec:
+  project: sea-core
+  source:
+    repoURL: https://github.com/smart-energy-africa/sea-kubernetes
+    targetRevision: main
+    path: charts/sea-analytics-ai
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: sea-services
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions: [CreateNamespace=true]
+  revisionHistoryLimit: 5

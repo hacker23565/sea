@@ -1,0 +1,7 @@
+# sea-config-service — CODEOWNERS
+*                          @smart-energy-africa/core-team
+src/connectors/            @smart-energy-africa/connector-team
+src/domain/                @smart-energy-africa/domain-experts
+k8s/                       @smart-energy-africa/devops-team
+.github/workflows/         @smart-energy-africa/devops-team
+docs/                      @smart-energy-africa/tech-writers

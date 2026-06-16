@@ -1,0 +1,96 @@
+[
+  {
+    "id": "sea_sw_tab",
+    "type": "tab",
+    "label": "SEA SolarWatch IoT Flow"
+  },
+  {
+    "id": "cs_in",
+    "type": "mqtt in",
+    "z": "sea_sw_tab",
+    "name": "ChirpStack LoRaWAN EU868",
+    "topic": "application/+/device/+/event/up",
+    "qos": "1",
+    "broker": "mosquitto",
+    "x": 130,
+    "y": 80,
+    "wires": [
+      [
+        "decode_sw"
+      ]
+    ]
+  },
+  {
+    "id": "decode_sw",
+    "type": "function",
+    "z": "sea_sw_tab",
+    "name": "Decode SolarWatch (16B)",
+    "func": "const buf=Buffer.from(msg.payload.data,'base64');if(buf.length<16)return null;const P=buf.readUInt32BE(0)/10.0,V=buf.readUInt16BE(4)/10.0,GHI=buf.readUInt16BE(8),T=buf.readInt16BE(10)/10.0,PR=buf.readUInt16BE(12)/1000.0;msg.metrics={power_w:P,voltage_v:V,ghi_wm2:GHI,temp_cell_c:T,pr_local:PR};msg.site_id=msg.payload.deviceInfo.tags?.site_id||'unknown';msg.module='SolarWatch';return msg;",
+    "x": 360,
+    "y": 80,
+    "wires": [
+      [
+        "pr_check",
+        "influx_write",
+        "sea_telemetry"
+      ]
+    ]
+  },
+  {
+    "id": "pr_check",
+    "type": "function",
+    "z": "sea_sw_tab",
+    "name": "PR Check IEC 61724-1 (28 r\u00e8gles SEA)",
+    "func": "const pr=msg.metrics.pr_local;const alerts=[];if(pr<0.70)alerts.push({severity:'CRITICAL',message:`PR ${(pr*100).toFixed(1)}% < 70%`,rule:'SW_PR_CRITICAL',norm:'IEC 61724-1',value:pr});else if(pr<0.80)alerts.push({severity:'WARNING',message:`PR ${(pr*100).toFixed(1)}% < 80%`,rule:'SW_PR_WARNING',norm:'IEC 61724-1',value:pr});msg.alerts=alerts;if(alerts.length>0)return[msg,null];return[null,msg];",
+    "outputs": 2,
+    "x": 590,
+    "y": 60,
+    "wires": [
+      [
+        "alert_notify"
+      ],
+      [
+        "influx_write"
+      ]
+    ]
+  },
+  {
+    "id": "alert_notify",
+    "type": "http request",
+    "z": "sea_sw_tab",
+    "name": "SEA Alert Service :8084",
+    "method": "POST",
+    "ret": "obj",
+    "url": "http://sea-alert-service:8084/api/v1/alerts/notify",
+    "x": 840,
+    "y": 40,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "sea_telemetry",
+    "type": "http request",
+    "z": "sea_sw_tab",
+    "name": "SEA Telemetry :8082",
+    "method": "POST",
+    "ret": "obj",
+    "url": "http://sea-telemetry-service:8082/api/v1/ingest",
+    "x": 590,
+    "y": 140,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "influx_write",
+    "type": "influxdb out",
+    "z": "sea_sw_tab",
+    "name": "InfluxDB \u2014 sea/metrics",
+    "influxdb": "influx_cfg",
+    "measurement": "solarwatch",
+    "x": 590,
+    "y": 200,
+    "wires": []
+  }
+]

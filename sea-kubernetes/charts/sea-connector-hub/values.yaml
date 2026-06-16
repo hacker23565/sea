@@ -1,0 +1,7 @@
+# Valeurs Helm par défaut — sea-connector-hub
+replicaCount: 1
+image:
+  repository: ghcr.io/smart-energy-africa/sea-connector-hub
+  tag: "latest"
+service:
+  port: 8000

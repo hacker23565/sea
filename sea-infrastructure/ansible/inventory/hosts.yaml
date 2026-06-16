@@ -1,0 +1,7 @@
+all:
+  children:
+    sea_platform:
+      hosts:
+        sea-lome-01:
+          ansible_host: 10.0.1.10
+          ansible_user: ubuntu

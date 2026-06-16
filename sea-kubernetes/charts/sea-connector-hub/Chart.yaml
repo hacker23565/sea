@@ -1,0 +1,5 @@
+apiVersion: v2
+name: sea-connector-hub
+version: "1.0.0"
+description: "Helm chart sea-connector-hub — SEA Platform"
+type: application

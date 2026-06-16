@@ -1,0 +1,3 @@
+import React from "react";
+const C={CRITICAL:{bg:"bg-red-500/20",tx:"text-red-400",bd:"border-red-500/40",ic:"🚨"},HIGH:{bg:"bg-orange-500/20",tx:"text-orange-400",bd:"border-orange-500/40",ic:"⚠️"},WARNING:{bg:"bg-yellow-500/20",tx:"text-yellow-400",bd:"border-yellow-500/40",ic:"⚡"},INFO:{bg:"bg-blue-500/20",tx:"text-blue-400",bd:"border-blue-500/40",ic:"ℹ️"}};
+export default function AlertBadge({severity="INFO",label,small=false}){const c=C[severity]||C.INFO;return(<span className={`inline-flex items-center gap-1 ${small?"text-xs px-2 py-0.5":"text-sm px-3 py-1"} rounded-full border font-medium ${c.bg} ${c.tx} ${c.bd}`}><span>{c.ic}</span>{label||severity}</span>);}

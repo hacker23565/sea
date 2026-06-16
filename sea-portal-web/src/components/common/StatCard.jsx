@@ -1,0 +1,5 @@
+import React from "react";
+const C={blue:"border-blue-500/30 bg-blue-500/10",green:"border-green-500/30 bg-green-500/10",red:"border-red-500/30 bg-red-500/10",yellow:"border-yellow-500/30 bg-yellow-500/10",purple:"border-purple-500/30 bg-purple-500/10"};
+export default function StatCard({title,value,unit="",icon="📊",trend,color="blue",subtitle}){
+  return(<div className={`rounded-xl border p-5 ${C[color]||C.blue}`}><div className="flex items-center justify-between mb-2"><span className="text-2xl">{icon}</span>{trend!==undefined&&<span className={`text-xs px-2 py-1 rounded-full font-medium ${trend>=0?"bg-green-500/20 text-green-400":"bg-red-500/20 text-red-400"}`}>{trend>=0?"▲":"▼"}{Math.abs(trend).toFixed(1)}%</span>}</div><div className="text-2xl font-bold text-white mt-1">{value}<span className="text-sm font-normal text-white/60 ml-1">{unit}</span></div><div className="text-sm text-white/60 mt-1">{title}</div>{subtitle&&<div className="text-xs text-white/40">{subtitle}</div>}</div>);
+}

@@ -1,0 +1,12 @@
+---
+- name: Deploy SEA Platform
+  hosts: sea_platform
+  tasks:
+    - name: Pull Docker images
+      docker_compose:
+        project_src: /opt/sea-platform
+        pull: true
+    - name: Start services
+      docker_compose:
+        project_src: /opt/sea-platform
+        state: present

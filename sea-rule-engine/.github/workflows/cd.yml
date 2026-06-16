@@ -1,0 +1,38 @@
+name: CD — sea-rule-engine
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      environment:
+        type: choice
+        options: [staging, prod]
+        default: staging
+
+jobs:
+  deploy-staging:
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy to staging via ArgoCD
+        run: |
+          argocd app set sea-rule-engine --kustomize-image $ECR_REGISTRY/sea-rule-engine:sha-${{ github.sha }}
+          argocd app sync sea-rule-engine --timeout 300
+      - name: Smoke tests
+        run: pytest tests/e2e/ --env staging -v
+
+  deploy-prod:
+    needs: deploy-staging
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://api.sea-platform.africa
+    steps:
+      - name: Deploy to production (requires 2 approvals)
+        uses: ./.github/actions/argocd-deploy
+        with:
+          app: sea-rule-engine
+          environment: prod
+          image-tag: sha-${{ github.sha }}

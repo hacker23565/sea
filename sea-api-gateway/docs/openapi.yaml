@@ -1,0 +1,48 @@
+openapi: 3.0.3
+info:
+  title: sea-api-gateway API
+  description: API Gateway Kong — routing, auth JWT, rate limiting, SSL TLS 1.3
+  version: "1.0.0"
+  contact:
+    name: Africa Ascent Foundation
+    email: tech@sea-foundation.org
+servers:
+  - url: https://api.sea-platform.africa/v1
+    description: Production
+  - url: http://localhost:8080
+    description: Development
+
+security:
+  - bearerAuth: []
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    HealthResponse:
+      type: object
+      properties:
+        status: { type: string, enum: [ok, degraded, down] }
+        version: { type: string }
+        timestamp: { type: string, format: date-time }
+
+paths:
+  /health:
+    get:
+      summary: Health check
+      security: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HealthResponse' }
+
+  /ready:
+    get:
+      summary: Readiness check
+      security: []
+      responses: {'200': {description: Ready}}
